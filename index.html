@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Rasio Kelas 4 SD — 30 Soal Persiapan Lomba</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Pecahan tegak lurus (pembilang di atas, garis per, penyebut di bawah) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      margin: 0 0.14rem;
+      font-weight: 800;
+    }
+    .frac .num {
+      padding: 0 0.25rem 0.1rem 0.25rem;
+      border-bottom: 2px solid currentColor;
+    }
+    .frac .den {
+      padding: 0.1rem 0.25rem 0 0.25rem;
+    }
+    .frac-sm { font-size: 0.85em; }
+    .frac-lg { font-size: 1.12em; }
+
+    /* Latar titik-titik lembut sesuai tema materi */
+    .dot-bg {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="dot-bg text-slate-800 antialiased selection:bg-amber-200 selection:text-slate-900">
+  <!-- Header & Progress -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 font-display font-bold text-sm shadow-sm">
+          30Q
+        </span>
+        <div>
+          <h1 class="text-sm sm:text-base font-display font-bold text-slate-900 leading-tight">
+            Kuis Rasio Kelas 4 SD • Lomba
+          </h1>
+          <p class="text-[11px] font-semibold text-slate-500">30 Soal • Auto-Simpan</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+        <span id="statusBadge" class="px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">
+          💾 Tersimpan
+        </span>
+        <span id="scoreBadge" class="px-3 py-1.5 rounded-full bg-indigo-100 text-indigo-950 border border-indigo-300">
+          Skor: 0 / 30
+        </span>
+        <button type="button" onclick="openResetModal()" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 border border-rose-300 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+    <div class="w-full h-2 bg-slate-100">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-indigo-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- Banner Ringkas -->
+    <section class="rounded-3xl bg-gradient-to-br from-indigo-600 via-sky-600 to-emerald-500 text-white p-5 sm:p-7 shadow-lg border-b-4 border-indigo-800/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-amber-300 text-slate-950 text-xs font-extrabold">
+          🏆 Persiapan Lomba Matematika SD
+        </span>
+        <h2 class="text-xl sm:text-3xl font-display font-bold">30 Soal Rasio Menantang</h2>
+        <p class="text-xs sm:text-sm text-white/95 font-medium">
+          Jawab langsung muncul benar/salah. Jawaban aman walau jaringan putus atau ter-reload.
+        </p>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center shrink-0">
+        <div class="px-3 py-2 rounded-2xl bg-white/15 border border-white/25">
+          <div id="statAnswered" class="text-lg font-display font-bold">0</div>
+          <div class="text-[10px] font-bold uppercase text-white/85">Terjawab</div>
+        </div>
+        <div class="px-3 py-2 rounded-2xl bg-white/15 border border-white/25">
+          <div id="statCorrect" class="text-lg font-display font-bold text-amber-300">0</div>
+          <div class="text-[10px] font-bold uppercase text-white/85">Benar</div>
+        </div>
+        <div class="px-3 py-2 rounded-2xl bg-white/15 border border-white/25">
+          <div id="statWrong" class="text-lg font-display font-bold text-rose-200">0</div>
+          <div class="text-[10px] font-bold uppercase text-white/85">Salah</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Utama: Panel Navigasi Soal + Kartu Soal Aktif -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Navigasi Nomor Soal (disembunyikan) -->
+      <aside class="hidden lg:col-span-4 rounded-3xl bg-white border-2 border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-bold text-slate-900 text-base">Navigasi Soal</h3>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="setFilter('all')" id="filterAll" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white">Semua</button>
+            <button type="button" onclick="setFilter('unanswered')" id="filterUnanswered" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">Belum</button>
+            <button type="button" onclick="setFilter('wrong')" id="filterWrong" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200">Salah</button>
+          </div>
+        </div>
+
+        <div id="navGrid" class="grid grid-cols-6 gap-1.5"></div>
+
+        <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-600 pt-1 border-t border-slate-100">
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Benar</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span>Salah</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>Belum</span>
+          <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded ring-2 ring-indigo-600 inline-block"></span>Aktif</span>
+        </div>
+
+        <button type="button" onclick="toggleSummary()" class="w-full py-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-extrabold text-xs border border-indigo-200 transition">
+          📊 Lihat Rekap Nilai Akhir
+        </button>
+      </aside>
+
+      <!-- Kartu Soal Aktif -->
+      <section class="lg:col-span-12 rounded-3xl bg-white border-2 border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span id="qNumberBadge" class="px-3.5 py-1 rounded-2xl bg-amber-400 text-slate-950 font-display font-bold text-sm">
+              Soal 1 / 30
+            </span>
+            <span id="qLevelBadge" class="px-3 py-1 rounded-2xl bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-extrabold">
+              Level
+            </span>
+          </div>
+          <button type="button" id="hintToggleBtn" onclick="toggleHint()" class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold transition">
+            💡 Petunjuk
+          </button>
+        </div>
+
+        <div id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></div>
+
+        <div id="hintBox" class="hidden p-3.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-xs sm:text-sm font-semibold text-amber-950"></div>
+
+        <div id="optionsContainer" class="grid sm:grid-cols-2 gap-3"></div>
+
+        <div id="feedbackBox" class="hidden p-4 rounded-2xl border-2 text-sm font-bold"></div>
+
+        <!-- Tombol Prev / Next -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button type="button" id="prevBtn" onclick="goQuestion(state.currentIndex - 1)" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition disabled:opacity-40">
+            ← Sebelumnya
+          </button>
+          <span id="qCounterLabel" class="text-xs font-bold text-slate-500">1 dari 30</span>
+          <button type="button" id="nextBtn" onclick="goQuestion(state.currentIndex + 1)" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm transition disabled:opacity-40">
+            Berikutnya →
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Panel Rekap Nilai Akhir (Opsional) -->
+    <section id="summaryPanel" class="hidden rounded-3xl bg-white border-2 border-indigo-200 p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h3 class="text-xl font-display font-bold text-slate-900">Rekap Hasil Lomba</h3>
+        <button type="button" onclick="toggleSummary()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold">
+          Tutup
+        </button>
+      </div>
+      <div id="summaryContent" class="grid sm:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Modal Konfirmasi Reset (tanpa confirm()) -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-2 border-slate-200 shadow-2xl space-y-4">
+      <h4 class="text-lg font-display font-bold text-slate-900">Reset Semua Jawaban?</h4>
+      <p class="text-xs sm:text-sm text-slate-600 font-medium">
+        Semua jawaban tersimpan di perangkat ini akan dihapus dan dimulai dari Soal 1.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs">
+          Batal
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-xs">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'kuis_rasio_kls4_30soal_v1';
+
+    /**
+     * Membuat elemen HTML pecahan tegak lurus
+     */
+    function frac(num, den, size = 'frac-sm') {
+      return `<span class="frac ${size}"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+    }
+
+    /**
+     * 30 Soal Rasio Persiapan Lomba Kelas 4 SD
+     * Berbeda dari materi sebelumnya; mencakup perbandingan senilai, selisih, total, 3 bagian, skala, dan jebakan urutan.
+     */
+    const RAW_QUESTIONS = [
+      // Level 1: Dasar & Urutan (1-8)
+      { level: 'Dasar', q: 'Di rak perpustakaan sekolah terdapat 7 buku cerita dan 5 komik. Berapakah rasio banyak komik terhadap banyak buku cerita?', hint: 'Perhatikan urutan yang diminta: jumlah komik ditulis terlebih dahulu.', ans: '5 : 7', opts: ['7 : 5', '5 : 7', '5 : 12', '7 : 12'], exp: 'Banyak komik adalah 5 dan banyak buku cerita adalah 7, sehingga rasionya 5 : 7.' },
+      { level: 'Dasar', q: 'Sebuah kotak pensil berisi 9 spidol merah dan 6 spidol biru. Apakah bentuk rasio paling sederhana dari spidol merah terhadap spidol biru?', hint: 'Bagi kedua bilangan dengan 3.', ans: '3 : 2', opts: ['2 : 3', '9 : 6', '3 : 2', '3 : 5'], exp: '9÷3 : 6÷3 = 3 : 2.' },
+      { level: 'Dasar', q: 'Di halaman rumah terdapat 4 ekor kucing dan 12 ekor burung. Berapakah rasio banyak burung terhadap total seluruh hewan?', hint: 'Hitung dulu total hewan: 4 + 12 = 16.', ans: '3 : 4', opts: ['1 : 3', '3 : 4', '12 : 4', '4 : 16'], exp: '12 : 16 disederhanakan (÷ 4) menjadi 3 : 4.' },
+      { level: 'Dasar', q: 'Jika bagian pita yang berwarna hijau adalah ' + frac(2, 7) + ' dari panjang seluruh pita, berapakah rasio panjang pita hijau terhadap sisa pita?', hint: 'Sisa bagian pita adalah 7 - 2 = 5.', ans: '2 : 5', opts: ['2 : 7', '5 : 2', '2 : 5', '5 : 7'], exp: 'Bagian hijau 2 dan sisa pita 5, sehingga rasionya 2 : 5.' },
+      { level: 'Dasar', q: 'Rasio banyak pensil Rina terhadap banyak pensil Dodi adalah 1 : 4. Nyatakan bagian pensil Rina dari total pensil mereka dalam bentuk pecahan!', hint: 'Jumlah bagian total adalah 1 + 4 = 5.', ans: frac(1, 5), opts: [frac(1, 4), frac(4, 5), frac(1, 5), frac(3, 4)], exp: '1 bagian dari total (1+4) = ' + frac(1, 5) + '.' },
+      { level: 'Dasar', q: 'Di dalam kantong kain ada 10 kelereng hijau dan 15 kelereng kuning. Berapakah rasio kelereng hijau terhadap kelereng kuning?', hint: 'FPB dari 10 dan 15 adalah 5.', ans: '2 : 3', opts: ['3 : 2', '2 : 5', '2 : 3', '10 : 15'], exp: '10÷5 : 15÷5 = 2 : 3.' },
+      { level: 'Dasar', q: 'Sebuah kelas memiliki 28 siswa, dan 14 di antaranya memakai kacamata. Berapakah rasio siswa berkacamata terhadap siswa yang tidak berkacamata?', hint: 'Siswa yang tidak berkacamata adalah 28 - 14 = 14.', ans: '1 : 1', opts: ['1 : 2', '1 : 1', '14 : 28', '2 : 1'], exp: '14 : 14 disederhanakan menjadi 1 : 1.' },
+      { level: 'Dasar', q: 'Rasio 18 : 24 senilai dengan rasio yang manakah?', hint: 'Bagi kedua bilangan dengan 6.', ans: '3 : 4', opts: ['4 : 3', '6 : 8', '3 : 4', '2 : 3'], exp: '18÷6 : 24÷6 = 3 : 4.' },
+
+      // Level 2: Senilai & Skala (9-16)
+      { level: 'Menengah', q: 'Dalam resep jus mangga, diperlukan 2 cangkir daging mangga untuk 5 gelas air. Jika Ibu memakai 6 cangkir mangga, berapa gelas air yang dibutuhkan?', hint: 'Banyak mangga naik 3 kali lipat (2 menjadi 6).', ans: '15 gelas', opts: ['10 gelas', '12 gelas', '15 gelas', '20 gelas'], exp: 'Air juga dikalikan 3: 5 × 3 = 15 gelas.' },
+      { level: 'Menengah', q: 'Rasio banyak mobil terhadap motor di parkiran adalah 3 : 7. Jika terdapat 21 motor, berapa banyak mobil yang ada?', hint: 'Hitung pengalinya: 21 ÷ 7 = 3.', ans: '9 mobil', opts: ['6 mobil', '14 mobil', '9 mobil', '12 mobil'], exp: 'Banyak mobil = 3 × 3 = 9 mobil.' },
+      { level: 'Menengah', q: 'Sebuah denah taman berskala 1 : 500. Jika jarak kolam ke pintu masuk pada denah adalah 4 cm, berapa cm jarak sebenarnya?', hint: 'Kalikan jarak pada denah (4 cm) dengan 500.', ans: '2.000 cm', opts: ['900 cm', '2.000 cm', '1.500 cm', '2.500 cm'], exp: '4 × 500 = 2.000 cm.' },
+      { level: 'Menengah', q: 'Di kantin sekolah, 6 bungkus biskuit memiliki nilai tukar yang sama dengan 2 kotak susu. Berapakah rasio biskuit terhadap kotak susu?', hint: 'Sederhanakan rasio 6 : 2 dengan membagi 2.', ans: '3 : 1', opts: ['1 : 3', '3 : 1', '2 : 6', '4 : 1'], exp: '6÷2 : 2÷2 = 3 : 1.' },
+      { level: 'Menengah', q: 'Rasio donat cokelat terhadap donat keju di toko adalah 4 : 5. Jika tersedia 25 donat keju, berapa banyak donat cokelat?', hint: 'Hitung pengalinya: 25 ÷ 5 = 5.', ans: '20 donat', opts: ['16 donat', '24 donat', '20 donat', '30 donat'], exp: 'Donat cokelat = 4 × 5 = 20 donat.' },
+      { level: 'Menengah', q: 'Untuk membuat 1 loyang kue bolu dibutuhkan 300 gram tepung terigu dan 100 gram gula. Berapakah rasio gula terhadap tepung terigu?', hint: 'Bagi kedua berat dengan 100.', ans: '1 : 3', opts: ['3 : 1', '1 : 3', '1 : 4', '3 : 4'], exp: '100 : 300 disederhanakan menjadi 1 : 3.' },
+      { level: 'Menengah', q: 'Rasio panjang terhadap lebar sebuah papan tulis berbentuk persegi panjang adalah 5 : 2. Jika lebarnya 8 cm, berapa panjangnya?', hint: 'Hitung pengali lebar: 8 ÷ 2 = 4.', ans: '20 cm', opts: ['10 cm', '16 cm', '20 cm', '25 cm'], exp: 'Panjang = 5 × 4 = 20 cm.' },
+      { level: 'Menengah', q: 'Sebuah bus menempuh jarak 90 km dalam waktu 2 jam. Berapakah rasio waktu terhadap jarak (dalam jam : km)?', hint: 'Sederhanakan 2 : 90 dengan membagi 2.', ans: '1 : 45', opts: ['45 : 1', '1 : 45', '2 : 45', '1 : 90'], exp: '2÷2 : 90÷2 = 1 : 45.' },
+
+      // Level 3: Total & Selisih (17-24)
+      { level: 'Lomba', q: 'Jumlah kartu permainan Edo dan Beni adalah 36 lembar dengan rasio 4 : 5. Berapa lembar kartu yang dimiliki Edo?', hint: 'Total bagian 4 + 5 = 9. Nilai 1 bagian = 36 ÷ 9 = 4.', ans: '16 kartu', opts: ['20 kartu', '16 kartu', '12 kartu', '24 kartu'], exp: 'Kartu Edo = 4 × 4 = 16 kartu.' },
+      { level: 'Lomba', q: 'Selisih kelereng Adi dan Bima adalah 12 butir dengan rasio 5 : 3. Berapa butir kelereng milik Bima?', hint: 'Selisih bagian 5 - 3 = 2. Nilai 1 bagian = 12 ÷ 2 = 6.', ans: '18 kelereng', opts: ['30 kelereng', '12 kelereng', '18 kelereng', '24 kelereng'], exp: 'Kelereng Bima = 3 × 6 = 18 kelereng.' },
+      { level: 'Lomba', q: 'Total buah di keranjang ada 42 buah dengan rasio apel terhadap jeruk adalah 2 : 5. Berapa banyak jeruk di keranjang?', hint: 'Total bagian 2 + 5 = 7. Nilai 1 bagian = 42 ÷ 7 = 6.', ans: '30 jeruk', opts: ['12 jeruk', '25 jeruk', '30 jeruk', '35 jeruk'], exp: 'Banyak jeruk = 5 × 6 = 30 jeruk.' },
+      { level: 'Lomba', q: 'Selisih tinggi pohon A dan pohon B adalah 150 cm dengan rasio tinggi 7 : 4. Berapakah tinggi pohon A?', hint: 'Selisih bagian 7 - 4 = 3. Nilai 1 bagian = 150 ÷ 3 = 50.', ans: '350 cm', opts: ['200 cm', '300 cm', '350 cm', '400 cm'], exp: 'Tinggi pohon A = 7 × 50 = 350 cm.' },
+      { level: 'Lomba', q: 'Uang tabungan Sinta adalah Rp45.000. Jika rasio uang Sinta terhadap Tika adalah 3 : 2, berapa uang tabungan Tika?', hint: 'Nilai 1 bagian = Rp45.000 ÷ 3 = Rp15.000.', ans: 'Rp30.000', opts: ['Rp67.500', 'Rp20.000', 'Rp30.000', 'Rp15.000'], exp: 'Uang Tika = 2 × Rp15.000 = Rp30.000.' },
+      { level: 'Lomba', q: 'Rasio siswa laki-laki terhadap siswa perempuan di kelas 4 adalah 3 : 4. Jika jumlah seluruh siswa 28 anak, berapa selisihnya?', hint: '28 ÷ 7 = 4. Selisih bagian = 4 - 3 = 1.', ans: '4 anak', opts: ['7 anak', '4 anak', '12 anak', '16 anak'], exp: 'Selisih siswa = 1 × 4 = 4 anak.' },
+      { level: 'Lomba', q: 'Sebuah pita sepanjang 60 cm dipotong menjadi tiga bagian dengan rasio 1 : 2 : 3. Berapa cm panjang potongan terpanjang?', hint: 'Total bagian 1 + 2 + 3 = 6. Nilai 1 bagian = 60 ÷ 6 = 10.', ans: '30 cm', opts: ['10 cm', '20 cm', '30 cm', '40 cm'], exp: 'Potongan terpanjang = 3 × 10 = 30 cm.' },
+      { level: 'Lomba', q: 'Rasio kambing terhadap sapi di peternakan adalah 6 : 1. Jika selisihnya 25 ekor, berapa jumlah kambing dan sapi keduanya?', hint: 'Selisih bagian = 5 → 1 bagian = 5. Total = 7 bagian.', ans: '35 ekor', opts: ['30 ekor', '25 ekor', '35 ekor', '40 ekor'], exp: 'Jumlah keduanya = 7 × 5 = 35 ekor.' },
+
+      // Level 4: Tantangan Olimpiade Mini (25-30)
+      { level: 'Tantangan', q: 'Diketahui rasio A : B = 2 : 3 dan rasio B : C = 3 : 5. Berapakah rasio A terhadap C?', hint: 'Nilai bagian B sudah sama, yaitu 3.', ans: '2 : 5', opts: ['2 : 3', '3 : 5', '2 : 5', '5 : 2'], exp: 'A : B : C = 2 : 3 : 5, sehingga A : C = 2 : 5.' },
+      { level: 'Tantangan', q: 'Rasio banyak buku tulis terhadap pulpen mula-mula adalah 4 : 1. Setelah ditambah 6 buku tulis, rasionya menjadi 2 : 1. Berapa banyak buku tulis mula-mula?', hint: 'Misal buku 4k dan pulpen k. (4k+6)/k = 2 → k = 3.', ans: '12 buku', opts: ['6 buku', '8 buku', '12 buku', '16 buku'], exp: 'k = 3, jadi buku mula-mula = 4 × 3 = 12 buku.' },
+      { level: 'Tantangan', q: 'Sebanyak ' + frac(3, 4) + ' bagian kue adalah rasa cokelat dan sisanya rasa vanila. Berapakah rasio bagian vanila terhadap cokelat?', hint: 'Bagian vanila = ' + frac(1, 4) + ', bagian cokelat = ' + frac(3, 4) + '.', ans: '1 : 3', opts: ['3 : 1', '1 : 4', '1 : 3', '3 : 4'], exp: 'Rasio vanila : cokelat = 1 : 3.' },
+      { level: 'Tantangan', q: 'Dalam sebuah turnamen, rasio menang : seri : kalah tim sekolah adalah 5 : 2 : 1. Dari 24 pertandingan, berapa kali tim menang?', hint: 'Total bagian = 5 + 2 + 1 = 8. Nilai 1 bagian = 24 ÷ 8 = 3.', ans: '15 laga', opts: ['6 laga', '12 laga', '15 laga', '18 laga'], exp: 'Banyak menang = 5 × 3 = 15 laga.' },
+      { level: 'Tantangan', q: 'Rasio banyak apel terhadap pir mula-mula adalah 5 : 4. Setelah 5 apel dimakan, rasionya menjadi 5 : 6. Berapa banyak pir yang ada?', hint: 'Bagian apel tetap 5 (tidak berubah). Bagian pir berubah dari 4 menjadi 6.', ans: '6 pir', opts: ['4 pir', '5 pir', '6 pir', '10 pir'], exp: 'Apel tetap 5 bagian, pir awal 4, pir akhir 6.' },
+      { level: 'Tantangan', q: 'Campuran cat merah dan kuning memiliki rasio 2 : 7 dengan total 45 kaleng. Berapa kaleng cat kuning harus ditambah agar rasionya menjadi 1 : 5?', hint: 'Awal: merah 10 kaleng, kuning 35 kaleng. Target kuning = 50 kaleng.', ans: '15 kaleng', opts: ['5 kaleng', '10 kaleng', '15 kaleng', '20 kaleng'], exp: 'Tambahan cat kuning = 50 - 35 = 15 kaleng.' }
+    ];
+
+    /**
+     * PRNG deterministik (Mulberry32) agar shuffle acak & seimbang tetap konsisten saat reload
+     */
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /**
+     * Membangun 30 soal dengan distribusi kunci jawaban (A, B, C, D) yang acak & seimbang
+     * (tidak berpola A-B-C-D dan tidak dominan di salah satu opsi).
+     */
+    function buildBalancedQuestions(seed = 4027) {
+      const rand = mulberry32(seed);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      // Target kuota 30 soal: 8 A, 8 B, 7 C, 7 D (seimbang)
+      const quotas = { A: 8, B: 8, C: 7, D: 7 };
+      const pool = [];
+      letters.forEach((l) => {
+        for (let i = 0; i < quotas[l]; i++) pool.push(l);
+      });
+
+      // Acak urutan kuota sambil menghindari pola berulang terlalu sering
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      return RAW_QUESTIONS.map((item, idx) => {
+        const targetLetter = pool[idx];
+        const targetSlot = letters.indexOf(targetLetter);
+
+        const distractors = item.opts.filter((o) => o !== item.ans);
+        // Acak pengecoh
+        for (let i = distractors.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [distractors[i], distractors[j]] = [distractors[j], distractors[i]];
+        }
+
+        const choices = [];
+        let dIdx = 0;
+        for (let s = 0; s < 4; s++) {
+          if (s === targetSlot) {
+            choices.push({ letter: letters[s], text: item.ans });
+          } else {
+            choices.push({ letter: letters[s], text: distractors[dIdx++] });
+          }
+        }
+
+        return {
+          id: idx + 1,
+          level: item.level,
+          q: item.q,
+          hint: item.hint,
+          answerLetter: targetLetter,
+          answerText: item.ans,
+          exp: item.exp,
+          choices
+        };
+      });
+    }
+
+    const QUESTIONS = buildBalancedQuestions(4027);
+
+    let state = {
+      currentIndex: 0,
+      filter: 'all',
+      answers: {}, // { [id]: 'A' | 'B' | 'C' | 'D' }
+      seed: 4027
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.currentIndex = Math.min(29, Math.max(0, Number(parsed.currentIndex) || 0));
+          state.filter = ['all', 'unanswered', 'wrong'].includes(parsed.filter) ? parsed.filter : 'all';
+          state.answers = parsed.answers && typeof parsed.answers === 'object' ? parsed.answers : {};
+        }
+      } catch (e) {
+        console.warn('Gagal memuat penyimpanan lokal:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentIndex: state.currentIndex,
+          filter: state.filter,
+          answers: state.answers,
+          seed: state.seed
+        }));
+        setSaveBadge(navigator.onLine ? '💾 Tersimpan' : '📴 Offline (Aman)');
+      } catch (e) {
+        setSaveBadge('⚠️ Gagal Simpan');
+      }
+    }
+
+    function setSaveBadge(text) {
+      const el = document.getElementById('statusBadge');
+      if (el) el.textContent = text;
+    }
+
+    function getStats() {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      QUESTIONS.forEach((q) => {
+        const pick = state.answers[q.id];
+        if (pick) {
+          answered++;
+          if (pick === q.answerLetter) correct++;
+          else wrong++;
+        }
+      });
+      return { answered, correct, wrong };
+    }
+
+    function renderNav() {
+      const grid = document.getElementById('navGrid');
+      grid.innerHTML = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        const pick = state.answers[q.id];
+        const isCorrect = pick && pick === q.answerLetter;
+        const isWrong = pick && pick !== q.answerLetter;
+
+        let visible = true;
+        if (state.filter === 'unanswered') visible = !pick;
+        if (state.filter === 'wrong') visible = Boolean(isWrong);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.id;
+        let cls = 'h-9 rounded-xl text-xs font-extrabold transition flex items-center justify-center ';
+
+        if (isCorrect) cls += 'bg-emerald-500 text-white ';
+        else if (isWrong) cls += 'bg-rose-500 text-white ';
+        else cls += 'bg-slate-100 text-slate-700 hover:bg-slate-200 ';
+
+        if (idx === state.currentIndex) cls += 'ring-2 ring-indigo-600 ring-offset-1 ';
+        if (!visible) cls += 'opacity-25 ';
+
+        btn.className = cls;
+        btn.addEventListener('click', () => goQuestion(idx));
+        grid.appendChild(btn);
+      });
+
+      ['all', 'unanswered', 'wrong'].forEach((f) => {
+        const el = document.getElementById('filter' + f.charAt(0).toUpperCase() + f.slice(1));
+        if (!el) return;
+        if (state.filter === f) {
+          el.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-900 text-white';
+        } else {
+          el.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.currentIndex];
+      const pick = state.answers[q.id];
+
+      document.getElementById('qNumberBadge').textContent = `Soal ${q.id} / ${QUESTIONS.length}`;
+      document.getElementById('qLevelBadge').textContent = q.level;
+      document.getElementById('qCounterLabel').textContent = `${q.id} dari ${QUESTIONS.length}`;
+      document.getElementById('questionText').innerHTML = q.q;
+
+      const hintBox = document.getElementById('hintBox');
+      hintBox.classList.add('hidden');
+      hintBox.textContent = '💡 ' + q.hint;
+
+      const optsWrap = document.getElementById('optionsContainer');
+      optsWrap.innerHTML = '';
+
+      q.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let cls = 'p-3.5 rounded-2xl border-2 text-left font-bold flex items-center gap-3 transition ';
+        if (pick) {
+          if (choice.letter === q.answerLetter) {
+            cls += 'bg-emerald-50 border-emerald-500 text-emerald-950 ';
+          } else if (choice.letter === pick) {
+            cls += 'bg-rose-50 border-rose-500 text-rose-950 ';
+          } else {
+            cls += 'bg-slate-50 border-slate-200 text-slate-500 opacity-75 ';
+          }
+        } else {
+          cls += 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-900 ';
+        }
+
+        btn.className = cls;
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-display font-bold text-sm flex items-center justify-center shrink-0">
+            ${choice.letter}
+          </span>
+          <span class="text-sm sm:text-base flex items-center gap-1">${choice.text}</span>
+        `;
+
+        btn.addEventListener('click', () => selectAnswer(q.id, choice.letter));
+        optsWrap.appendChild(btn);
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      if (pick) {
+        const isCorrect = pick === q.answerLetter;
+        fb.classList.remove('hidden');
+        fb.className = isCorrect
+          ? 'p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-950 text-sm font-bold'
+          : 'p-4 rounded-2xl border-2 bg-rose-50 border-rose-300 text-rose-950 text-sm font-bold';
+        fb.innerHTML = (isCorrect ? '✅ Benar! ' : `❌ Salah (Kunci: ${q.answerLetter}). `) + q.exp;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+      document.getElementById('nextBtn').disabled = state.currentIndex === QUESTIONS.length - 1;
+    }
+
+    function selectAnswer(qId, letter) {
+      state.answers[qId] = letter;
+      saveState();
+      renderAll();
+    }
+
+    function goQuestion(idx) {
+      if (idx < 0 || idx >= QUESTIONS.length) return;
+      state.currentIndex = idx;
+      saveState();
+      renderNav();
+      renderQuestion();
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      saveState();
+      renderNav();
+    }
+
+    function toggleHint() {
+      document.getElementById('hintBox').classList.toggle('hidden');
+    }
+
+    function updateStatsUI() {
+      const { answered, correct, wrong } = getStats();
+      document.getElementById('scoreBadge').textContent = `Skor: ${correct} / ${QUESTIONS.length}`;
+      document.getElementById('statAnswered').textContent = answered;
+      document.getElementById('statCorrect').textContent = correct;
+      document.getElementById('statWrong').textContent = wrong;
+      const pct = Math.round((answered / QUESTIONS.length) * 100);
+      document.getElementById('progressBar').style.width = `${pct}%`;
+    }
+
+    function toggleSummary() {
+      const panel = document.getElementById('summaryPanel');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        const { answered, correct, wrong } = getStats();
+        const nilai = Math.round((correct / QUESTIONS.length) * 100);
+        document.getElementById('summaryContent').innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200">
+            <div class="text-xs font-extrabold text-indigo-700 uppercase">Nilai Akhir</div>
+            <div class="text-3xl font-display font-bold text-indigo-950 mt-1">${nilai}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-xs font-extrabold text-emerald-700 uppercase">Benar / Terjawab</div>
+            <div class="text-3xl font-display font-bold text-emerald-950 mt-1">${correct} / ${answered}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200">
+            <div class="text-xs font-extrabold text-amber-800 uppercase">Sisa Belum Dijawab</div>
+            <div class="text-3xl font-display font-bold text-amber-950 mt-1">${QUESTIONS.length - answered}</div>
+          </div>
+        `;
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.answers = {};
+      state.currentIndex = 0;
+      state.filter = 'all';
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      closeResetModal();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderNav();
+      renderQuestion();
+      updateStatsUI();
+    }
+
+    window.addEventListener('online', () => setSaveBadge('💾 Tersimpan'));
+    window.addEventListener('offline', () => setSaveBadge('📴 Offline (Aman)'));
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
